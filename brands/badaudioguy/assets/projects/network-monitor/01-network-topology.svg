@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1214" width="600" height="1214" role="img" aria-labelledby="nt-title nt-desc">
+<title id="nt-title">Network topology: two monitors, one internet connection</title>
+<desc id="nt-desc">The internet reaches a Sagemcom gateway over T-Mobile 5G. Both monitors share this path. BROWN connects directly to the gateway's Wi-Fi and bypasses the mesh. BLACK connects through a three-unit TP-Link Deco mesh, which also serves the television. The intended backhaul is Upstairs to Office to Garage; the active links have not been verified.</desc>
+<style>
+.nt-sans{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#ebe8e1}
+.nt-mono{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;fill:#ffb000}
+.nt-h{font-size:25px;font-weight:700}.nt-s{font-size:22px;fill:#a3a19a}.nt-n{font-size:32px;font-weight:800;letter-spacing:1px}
+.nt-box{fill:#161819;stroke:#5a5e60;stroke-width:2}.nt-ln{fill:none;stroke:#a3a19a;stroke-width:3}.nt-radio{stroke-dasharray:9 7}.nt-int{stroke:#ffb000;stroke-dasharray:2 7;stroke-linecap:round;stroke-width:4}
+</style>
+<rect x="1" y="1" width="598" height="1212" rx="8" fill="#161819" stroke="#2a2d2e" stroke-width="2"/>
+<g fill="#3a3e40"><circle cx="18" cy="18" r="6"/><circle cx="582" cy="18" r="6"/><circle cx="18" cy="1196" r="6"/><circle cx="582" cy="1196" r="6"/></g>
+<rect x="36" y="44" width="528" height="416" rx="6" fill="#0a0c0b" stroke="#ffb000" stroke-opacity=".55" stroke-width="2"/>
+<text x="300" y="80" text-anchor="middle" class="nt-mono">SHARED BY BOTH MONITORS</text>
+<path class="nt-ln" d="M300 170V222"/><path class="nt-ln nt-radio" d="M300 314V356"/>
+<text x="318" y="344" class="nt-sans nt-s">5G</text>
+<g class="nt-box"><rect x="110" y="104" width="380" height="66" rx="6"/><rect x="110" y="222" width="380" height="92" rx="6"/><rect x="110" y="356" width="380" height="88" rx="6"/></g>
+<g class="nt-sans" text-anchor="middle"><text x="300" y="146" class="nt-h">Internet</text>
+<text x="300" y="260" class="nt-h">T-Mobile cellular network</text><text x="300" y="293" class="nt-s">5G Home Internet</text>
+<text x="300" y="393" class="nt-h">Sagemcom gateway</text><text x="300" y="426" class="nt-s">FAST 5688W</text></g>
+<path class="nt-ln nt-radio" style="stroke:#d2a06d" d="M162 444V544"/><path class="nt-ln" d="M438 444V544"/>
+<text x="178" y="508" class="nt-sans nt-s">Direct Wi-Fi</text>
+<path class="nt-ln nt-radio" style="stroke:#ebe8e1" d="M360 860V908H162V950"/><path class="nt-ln" d="M438 860V950"/>
+<rect x="30" y="544" width="264" height="172" rx="6" class="nt-box" style="stroke:#d2a06d;stroke-width:3"/>
+<rect x="306" y="544" width="264" height="316" rx="6" class="nt-box"/>
+<rect x="30" y="950" width="264" height="152" rx="6" class="nt-box" style="stroke:#ebe8e1;stroke-width:3"/>
+<rect x="306" y="950" width="264" height="152" rx="6" class="nt-box"/>
+<g class="nt-sans" text-anchor="middle">
+<text x="162" y="590" class="nt-n" style="fill:#d2a06d">BROWN</text><text x="162" y="626" class="nt-s">Beside the gateway</text><text x="162" y="658" class="nt-s">Bypasses the mesh</text><text x="162" y="690" class="nt-s">Logs to flash</text>
+<text x="438" y="584" class="nt-h">TP-Link Deco mesh</text><text x="438" y="616" class="nt-s">Intended backhaul</text><text x="438" y="846" class="nt-s">Links not verified</text>
+<text x="162" y="996" class="nt-n">BLACK</text><text x="162" y="1032" class="nt-s">In the garage</text><text x="162" y="1064" class="nt-s">Logs to microSD</text>
+<text x="438" y="1016" class="nt-h">Television</text><text x="438" y="1052" class="nt-s">Through the mesh</text></g>
+<path class="nt-ln nt-int" d="M438 678V702M438 748V772"/>
+<g fill="#0a0c0b" stroke="#ebe8e1" stroke-width="2"><rect x="348" y="632" width="180" height="44" rx="5"/><rect x="348" y="704" width="180" height="44" rx="5"/><rect x="348" y="774" width="180" height="44" rx="5"/></g>
+<g class="nt-sans" text-anchor="middle" style="font-size:22px"><text x="438" y="662">Upstairs</text><text x="438" y="734">Office</text><text x="438" y="804">Garage</text></g>
+<path class="nt-ln nt-radio" d="M50 1140H110"/><text x="122" y="1147" class="nt-sans nt-s">Radio link</text>
+<path class="nt-ln" d="M300 1140H350"/><text x="362" y="1147" class="nt-sans nt-s">Link type not shown</text>
+<path class="nt-ln nt-int" d="M52 1174H110"/><text x="122" y="1181" class="nt-sans nt-s">Intended, not verified active</text>
+</svg>

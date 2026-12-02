@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1020" width="600" height="1020" role="img" aria-labelledby="dm-title dm-desc">
+<title id="dm-title">How a monitor judges each round of checks</title>
+<desc id="dm-desc">Checks run in priority order. Wi-Fi disconnected: WIFI LOST, severe. All three pings fail: LOCAL PATH LOST, severe. Both internet pings fail: WAN SUSPECT, severe. Name lookup fails: DNS SUSPECT. Any ping missed: PARTIAL PROBE LOSS. Otherwise OK. Counting starts after the first OK round. Two severe rounds in a row confirm an outage, and the first non-severe round ends it. Labels describe what failed, not why.</desc>
+<style>
+.nt-h,.nt-s,.nt-r,.nt-p{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#ebe8e1}
+.nt-mono{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;fill:#ffb000}
+.nt-h{font-size:25px;font-weight:700}.nt-s{font-size:22px;fill:#a3a19a}.nt-r{font-size:20px;font-weight:700}.nt-p{font-size:24px}
+.nt-box{fill:#0a0c0b;stroke:#5a5e60;stroke-width:2}.nt-ln{fill:none;stroke:#a3a19a;stroke-width:3}
+</style>
+<rect x="1" y="1" width="598" height="1018" rx="8" fill="#161819" stroke="#2a2d2e" stroke-width="2"/>
+<g fill="#3a3e40"><circle cx="18" cy="18" r="6"/><circle cx="582" cy="18" r="6"/><circle cx="18" cy="1002" r="6"/><circle cx="582" cy="1002" r="6"/></g>
+<text x="300" y="62" class="nt-mono" text-anchor="middle">WHAT ONE ROUND MEANS</text>
+<rect x="30" y="90" width="280" height="82" rx="6" class="nt-box"/>
+<rect x="360" y="90" width="210" height="82" rx="6" class="nt-box" style="stroke:#ff4d3d;stroke-width:3"/>
+<path class="nt-ln" d="M310 131H360"/><path class="nt-ln" d="M170 172V208"/>
+<text x="335" y="123" class="nt-s" text-anchor="middle">yes</text>
+<text x="194" y="197" class="nt-s" text-anchor="middle">no</text>
+<text x="170" y="139" class="nt-h" text-anchor="middle">Wi-Fi disconnected?</text>
+<text x="465" y="125" class="nt-r" text-anchor="middle" style="fill:#ff4d3d">WIFI LOST</text>
+<text x="465" y="153" class="nt-s" text-anchor="middle" style="fill:#ff4d3d">severe</text>
+<rect x="30" y="208" width="280" height="82" rx="6" class="nt-box"/>
+<rect x="360" y="208" width="210" height="82" rx="6" class="nt-box" style="stroke:#ff4d3d;stroke-width:3"/>
+<path class="nt-ln" d="M310 249H360"/><path class="nt-ln" d="M170 290V326"/>
+<text x="335" y="241" class="nt-s" text-anchor="middle">yes</text>
+<text x="194" y="315" class="nt-s" text-anchor="middle">no</text>
+<text x="170" y="257" class="nt-h" text-anchor="middle">All three pings fail?</text>
+<text x="465" y="243" class="nt-r" text-anchor="middle" style="fill:#ff4d3d">LOCAL PATH LOST</text>
+<text x="465" y="271" class="nt-s" text-anchor="middle" style="fill:#ff4d3d">severe</text>
+<rect x="30" y="326" width="280" height="82" rx="6" class="nt-box"/>
+<rect x="360" y="326" width="210" height="82" rx="6" class="nt-box" style="stroke:#ff4d3d;stroke-width:3"/>
+<path class="nt-ln" d="M310 367H360"/><path class="nt-ln" d="M170 408V444"/>
+<text x="335" y="359" class="nt-s" text-anchor="middle">yes</text>
+<text x="194" y="433" class="nt-s" text-anchor="middle">no</text>
+<text x="170" y="361" class="nt-h" text-anchor="middle">Both internet</text>
+<text x="170" y="389" class="nt-h" text-anchor="middle">pings fail?</text>
+<text x="465" y="361" class="nt-r" text-anchor="middle" style="fill:#ff4d3d">WAN SUSPECT</text>
+<text x="465" y="389" class="nt-s" text-anchor="middle" style="fill:#ff4d3d">severe</text>
+<rect x="30" y="444" width="280" height="82" rx="6" class="nt-box"/>
+<rect x="360" y="444" width="210" height="82" rx="6" class="nt-box" style="stroke:#ffb000;stroke-width:3"/>
+<path class="nt-ln" d="M310 485H360"/><path class="nt-ln" d="M170 526V562"/>
+<text x="335" y="477" class="nt-s" text-anchor="middle">yes</text>
+<text x="194" y="551" class="nt-s" text-anchor="middle">no</text>
+<text x="170" y="493" class="nt-h" text-anchor="middle">Name lookup fails?</text>
+<text x="465" y="493" class="nt-r" text-anchor="middle" style="fill:#ffb000">DNS SUSPECT</text>
+<rect x="30" y="562" width="280" height="82" rx="6" class="nt-box"/>
+<rect x="360" y="562" width="210" height="82" rx="6" class="nt-box" style="stroke:#ffb000;stroke-width:3"/>
+<path class="nt-ln" d="M310 603H360"/><path class="nt-ln" d="M170 644V680"/>
+<text x="335" y="595" class="nt-s" text-anchor="middle">yes</text>
+<text x="194" y="669" class="nt-s" text-anchor="middle">no</text>
+<text x="170" y="611" class="nt-h" text-anchor="middle">Any ping missed?</text>
+<text x="465" y="597" class="nt-r" text-anchor="middle" style="fill:#ffb000">PARTIAL</text>
+<text x="465" y="625" class="nt-r" text-anchor="middle" style="fill:#ffb000">PROBE LOSS</text>
+<rect x="30" y="680" width="280" height="64" rx="6" class="nt-box" style="stroke:#5bd67a;stroke-width:3"/>
+<text x="170" y="721" class="nt-h" text-anchor="middle" style="fill:#5bd67a">OK</text>
+<rect x="30" y="776" width="540" height="214" rx="6" fill="#0a0c0b" stroke="#ff4d3d" stroke-opacity=".6" stroke-width="2"/>
+<text x="300" y="814" class="nt-mono" text-anchor="middle">CONFIRMING AN OUTAGE</text>
+<text x="300" y="854" class="nt-p" text-anchor="middle">Counting starts after the first OK round.</text>
+<text x="300" y="892" class="nt-p" text-anchor="middle">Two severe rounds in a row confirm it.</text>
+<text x="300" y="930" class="nt-p" text-anchor="middle">The first non-severe round ends it.</text>
+<text x="300" y="968" class="nt-p" text-anchor="middle">The label says what failed, not why.</text>
+</svg>

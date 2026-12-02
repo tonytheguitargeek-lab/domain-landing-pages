@@ -7,12 +7,14 @@ dek: An old iMac, a LoRa radio, a little artificial intelligence, and absolutely
 summary: How a Meshtastic radio, an old iMac and some AI-assisted coding turned into Radio Gremlin: a self-recovering mesh bot, a touchscreen monitor, and a mesh observatory with its own radar map.
 feature_text: How I accidentally built a mesh operations center with an old iMac, a LoRa radio and a little AI.
 date: 2026-11-24
+updated: 2026-11-25
 author: Bad Audio Guy
 hero_image: assets/projects/radio-gremlin/radio-gremlin-badge.webp
 hero_alt: Radio Gremlin badge: a grinning gremlin in a radio-tower cap, aviator sunglasses and a headset, with a cigar, a broadcast truck and satellite dish behind, above the words "Radio Gremlin, Mesh Operations Center".
 og_image: assets/projects/radio-gremlin/radio-gremlin-social.jpg
 og_image_alt: Radio Gremlin: How I Accidentally Built a Mesh Operations Center, on Bad Audio Guy.
 related:
+  - Chasing Intermittent Internet: two ESP32 network monitors | chasing-intermittent-internet/
   - All projects | projects/
   - Pocket headset tester build | field-notes/beyer-headsets/#building-the-pocket-tester
   - Field Notes | field-notes/

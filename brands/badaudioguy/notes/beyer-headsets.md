@@ -1,6 +1,7 @@
 ---
 title: Beyer Headsets
 category: headsets-intercom
+updated: 2026-09-28
 summary: A recommended video on troubleshooting Clear-Com intercom headsets, including DT-108 single-muff headsets, and the workflow that led to a pocket headset tester idea.
 video_title: Beyer Headsets
 video_url: https://www.youtube.com/watch?v=ax9RFZRh3fA

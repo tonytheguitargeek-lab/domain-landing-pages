@@ -129,8 +129,12 @@ def parse_gallery(text):
 
 
 def image_size(path):
-    """(width, height) of a PNG, JPEG or WebP, standard library only."""
+    """(width, height) of a PNG, JPEG, WebP or SVG (viewBox), standard library only."""
     data = path.read_bytes()
+    if path.suffix.lower() == ".svg":
+        box = re.search(rb'viewBox="[-\d.]+ [-\d.]+ ([\d.]+) ([\d.]+)"', data)
+        if box:
+            return round(float(box.group(1))), round(float(box.group(2)))
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
     if data[:2] == b"\xff\xd8":
@@ -153,7 +157,7 @@ def image_size(path):
         if chunk == b"VP8 ":  # lossy: 14-bit sizes after the frame start code
             return (int.from_bytes(data[26:28], "little") & 0x3FFF,
                     int.from_bytes(data[28:30], "little") & 0x3FFF)
-    raise BuildError("%s: can't read image size (PNG, JPEG or WebP only)" % path.name)
+    raise BuildError("%s: can't read image size (PNG, JPEG, WebP, or SVG with a viewBox)" % path.name)
 
 
 def roadmap_html(label, inner, indent):
@@ -165,7 +169,68 @@ def roadmap_html(label, inner, indent):
         indent, status, md_blocks(inner, indent + "  "), indent)
 
 
-def md_to_html(src, indent="          ", render_gallery=None):
+SPEC_STATUSES = {"Reported", "Confirmed", "Configured", "Inspected", "Measured", "TBD"}
+FIGURE_KEYS = {"image", "alt", "caption"}
+FINDING_KEYS = (("observed", "Observed"), ("window", "Test window"), ("evidence", "Evidence"),
+                ("interpretation", "Interpretation"), ("confidence", "Confidence"),
+                ("disprove", "What would disprove it"))
+
+
+def parse_keys(text, allowed, what):
+    """`key: value` lines -> dict, rejecting unknown keys."""
+    out = {}
+    for line in text.strip().splitlines():
+        if not line.strip():
+            continue
+        kv = re.match(r"\s*(\w+):\s*(.*)", line)
+        if not kv or kv.group(1) not in allowed:
+            raise BuildError("%s: can't parse line %r (keys: %s)" % (what, line, ", ".join(sorted(allowed))))
+        out[kv.group(1)] = kv.group(2).strip()
+    return out
+
+
+def sidebar_html(label, inner, indent):
+    if not label.strip():
+        raise BuildError("sidebar needs a title: ::: sidebar Title")
+    return '%s<aside class="sidebar">\n%s  <h3>%s</h3>\n%s\n%s</aside>' % (
+        indent, indent, md_inline(label.strip()), md_blocks(inner, indent + "  "), indent)
+
+
+def specs_html(label, inner, indent):
+    """"Label | value | status" lines; status is optional and must be one of SPEC_STATUSES."""
+    rows = []
+    for line in inner.strip().splitlines():
+        if not line.strip():
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        if len(parts) not in (2, 3) or not parts[0] or not parts[1]:
+            raise BuildError("specs line %r needs 'Label | value' or 'Label | value | status'" % line)
+        status = ""
+        if len(parts) == 3:
+            if parts[2] not in SPEC_STATUSES:
+                raise BuildError("specs status %r (use: %s)" % (parts[2], ", ".join(sorted(SPEC_STATUSES))))
+            status = ' <span class="spec-status">%s</span>' % esc(parts[2])
+        rows.append('%s    <div><dt>%s</dt><dd>%s%s</dd></div>' % (indent, md_inline(parts[0]), md_inline(parts[1]), status))
+    if not rows:
+        raise BuildError("specs block is empty")
+    title = '%s  <h3>%s</h3>\n' % (indent, md_inline(label.strip())) if label.strip() else ""
+    return '%s<aside class="specs">\n%s%s  <dl>\n%s\n%s  </dl>\n%s</aside>' % (
+        indent, title, indent, "\n".join(rows), indent, indent)
+
+
+def finding_html(label, inner, indent):
+    data = parse_keys(inner, {k for k, _ in FINDING_KEYS}, "finding")
+    if not data.get("observed"):
+        raise BuildError("finding needs an observed: line")
+    if not label.strip():
+        raise BuildError("finding needs a title: ::: finding Title")
+    rows = "\n".join('%s    <div><dt>%s</dt><dd>%s</dd></div>' % (indent, name, md_inline(data[k]))
+                     for k, name in FINDING_KEYS if data.get(k))
+    return '%s<aside class="finding">\n%s  <h3>%s</h3>\n%s  <dl>\n%s\n%s  </dl>\n%s</aside>' % (
+        indent, indent, md_inline(label.strip()), indent, rows, indent, indent)
+
+
+def md_to_html(src, indent="          ", render_gallery=None, render_figure=None):
     parts, pos = [], 0
     for m in BLOCK_RE.finditer(src):
         kind, label, inner = m.group(1), m.group(2), m.group(3)
@@ -176,8 +241,18 @@ def md_to_html(src, indent="          ", render_gallery=None):
             parts.append(render_gallery(parse_gallery(inner), indent, label.strip()))
         elif kind == "roadmap":
             parts.append(roadmap_html(label, inner, indent))
+        elif kind == "sidebar":
+            parts.append(sidebar_html(label, inner, indent))
+        elif kind == "specs":
+            parts.append(specs_html(label, inner, indent))
+        elif kind == "finding":
+            parts.append(finding_html(label, inner, indent))
+        elif kind == "figure":
+            if render_figure is None:
+                raise BuildError("figure blocks aren't supported here")
+            parts.append(render_figure(parse_keys(inner, FIGURE_KEYS, "figure"), indent))
         else:
-            raise BuildError("unknown block type ::: %s (known: gallery, roadmap)" % kind)
+            raise BuildError("unknown block type ::: %s (known: figure, finding, gallery, roadmap, sidebar, specs)" % kind)
         pos = m.end()
     parts.append(md_blocks(src[pos:], indent))
     return "\n".join(p for p in parts if p)
@@ -212,6 +287,14 @@ def md_blocks(src, indent):
 def human_date(iso, short=False):
     d = datetime.date.fromisoformat(iso)
     return "%s %d, %d" % (d.strftime("%b" if short else "%B"), d.day, d.year)
+
+
+def checked_date(meta, key):
+    """An optional YYYY-MM-DD front-matter date, or None."""
+    value = meta.get(key)
+    if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise BuildError("%s: %s must be YYYY-MM-DD" % (meta.get("title", "?"), key))
+    return value or None
 
 
 def parse_note(path):
@@ -256,6 +339,7 @@ class Site:
         self.css_vars, self.theme = theme_css(cfg.get("theme", {}))
         self.out = DIST / self.domain
         self.urls = []
+        self.lastmod = {}
         self.og_image = self._og_image()
 
     def analytics_html(self):
@@ -319,9 +403,10 @@ class Site:
                 % (esc(self.cfg["name"]), "\n".join(items)))
 
     def write_page(self, rel_path, title, description, content, og_type="website", main_class="home",
-                   og_image=None, head_extra=""):
+                   og_image=None, head_extra="", social_title=None, lastmod=None):
         """rel_path is "" for the home page or e.g. "field-notes/triax-connectors/".
-        og_image overrides the brand's link-preview image for this page."""
+        og_image overrides the brand's link-preview image for this page; social_title is the
+        og:title when it should differ from the search title; lastmod goes in the sitemap."""
         depth = rel_path.count("/")
         root = "../" * depth
         url = self.base_url + rel_path
@@ -342,6 +427,7 @@ class Site:
             "og_locale": esc(self.cfg.get("og_locale", "en_US")),
             "og_type": og_type,
             "title": esc(title),
+            "social_title": esc(social_title or title),
             "description": esc(description),
             "robots_meta": "" if self.indexable else '<meta name="robots" content="noindex, nofollow">',
             "canonical_url": esc(url),
@@ -367,6 +453,7 @@ class Site:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(self.t["layout"], ctx), encoding="utf-8")
         self.urls.append(url)
+        self.lastmod[url] = lastmod
 
     # -- home
 
@@ -421,7 +508,7 @@ class Site:
         meta = next((m for m, _ in articles if m["slug"] == slug), None)
         if meta is None:
             raise BuildError("featured_article %r has no matching article" % slug)
-        art = meta["hero_image"]
+        art = meta.get("feature_image") or meta["hero_image"]
         w, h = image_size(self.dir / art)
         kicker = "%s &middot; %s" % (esc(meta.get("kicker", "New project")), esc(human_date(meta["date"], short=True)))
         return (
@@ -536,6 +623,22 @@ class Site:
         cls = "build-log is-wide" if variant == "wide" else "build-log"
         return '%s<ol class="%s">\n%s\n%s</ol>' % (indent, cls, "\n".join(steps), indent)
 
+    def figure_html(self, item, indent, root):
+        """One image (PNG, JPEG, WebP or SVG) with alt text and an optional caption."""
+        for key in ("image", "alt"):
+            if not item.get(key):
+                raise BuildError("figure missing %s" % key)
+        rel = item["image"].lstrip("/")
+        path = self.dir / "assets" / rel
+        if not path.is_file():
+            raise BuildError("figure image assets/%s not found" % rel)
+        w, h = image_size(path)
+        src = "%sassets/%s" % (root, esc(rel))
+        caption = '\n%s  <figcaption>%s</figcaption>' % (indent, md_inline(item["caption"])) if item.get("caption") else ""
+        return ('%s<figure class="figure">\n%s  <a href="%s"><img src="%s" alt="%s" width="%d" height="%d"'
+                ' loading="lazy" decoding="async"><span class="visually-hidden"> (open full-size image)</span></a>%s\n%s</figure>'
+                % (indent, indent, src, src, esc(item["alt"]), w, h, caption, indent))
+
     def build_notes(self, notes_cfg, cats, notes):
         path = notes_cfg["path"]
         title = notes_cfg["title"]
@@ -552,10 +655,12 @@ class Site:
                 "category_slug": esc(cat["slug"]),
                 "category_name": esc(cat["name"]),
                 "resource_html": self.resource_html(meta),
-                "body_html": md_to_html(body, render_gallery=lambda items, ind, v: self.gallery_html(items, ind, "../../", v)),
+                "body_html": md_to_html(body, render_gallery=lambda items, ind, v: self.gallery_html(items, ind, "../../", v),
+                                        render_figure=lambda item, ind: self.figure_html(item, ind, "../../")),
             })
             self.write_page("%s/%s/" % (path, meta["slug"]), "%s — %s — %s" % (meta["title"], title, name),
-                            meta["summary"], content, og_type="article", main_class="page")
+                            meta["summary"], content, og_type="article", main_class="page",
+                            lastmod=checked_date(meta, "updated"))
 
         jump, sections = [], []
         for slug, cat in cats.items():
@@ -608,7 +713,9 @@ class Site:
                 raise BuildError("%s: slug %r is not a usable URL segment" % (path.name, meta["slug"]))
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", meta["date"]):
                 raise BuildError("%s: date must be YYYY-MM-DD" % path.name)
-            for key in ("hero_image", "og_image"):
+            if meta.get("hero_layout", "square") not in ("square", "wide"):
+                raise BuildError("%s: hero_layout must be square or wide" % path.name)
+            for key in ("hero_image", "hero_small", "feature_image", "og_image"):
                 if meta.get(key) and not (self.dir / meta[key]).is_file():
                     raise BuildError("%s: %s %s not found" % (path.name, key, meta[key]))
             for line in body.splitlines():
@@ -635,6 +742,28 @@ class Site:
                 '        <h2 id="related-heading">More from the bench</h2>\n        <ul>\n%s\n        </ul>\n'
                 '      </nav>' % "\n".join(links))
 
+    def hero_srcset(self, meta, root, full_width):
+        """Optional front matter hero_small: a smaller copy of the hero for phones."""
+        small = meta.get("hero_small")
+        if not small:
+            return ""
+        return ' srcset="%s%s %dw, %s%s %dw" sizes="(min-width: 68rem) 1004px, calc(100vw - 4rem)"' % (
+            root, esc(small), image_size(self.dir / small)[0], root, esc(meta["hero_image"]), full_width)
+
+    def article_jsonld(self, meta, og, modified):
+        """schema.org Article data (brand.json "structured_data": true). Data only, never executed."""
+        name, url = self.cfg["name"], self.base_url + meta["slug"] + "/"
+        org = {"@type": "Organization", "name": name, "url": self.base_url}
+        data = {"@context": "https://schema.org", "@type": "Article", "headline": meta["title"],
+                "description": meta["summary"], "mainEntityOfPage": url, "datePublished": meta["date"],
+                "dateModified": modified, "author": {"@type": "Person", "name": meta.get("author", name), "url": self.base_url},
+                "publisher": org}
+        image = og or self.og_image
+        if image:
+            data["image"] = [image[0]]
+        # "<" is escaped so no value can close the script element.
+        return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+
     def build_articles(self, articles):
         name = self.cfg["name"]
         for meta, body in articles:
@@ -647,6 +776,7 @@ class Site:
                 "name": esc(name),
                 "projects_crumb": crumb,
                 "short_title": esc(meta.get("short_title", meta["title"])),
+                "head_class": " is-wide" if meta.get("hero_layout") == "wide" else "",
                 "kicker": esc(meta.get("kicker", "Project")),
                 "title": esc(meta["title"]),
                 "dek": esc(meta.get("dek", "")),
@@ -657,14 +787,20 @@ class Site:
                 "hero_alt": esc(meta["hero_alt"]),
                 "hero_w": str(w),
                 "hero_h": str(h),
-                "body_html": md_to_html(body, render_gallery=lambda items, ind, v: self.gallery_html(items, ind, root, v)),
+                "hero_srcset": self.hero_srcset(meta, root, w),
+                "body_html": md_to_html(body, render_gallery=lambda items, ind, v: self.gallery_html(items, ind, root, v),
+                                        render_figure=lambda item, ind: self.figure_html(item, ind, root)),
                 "related_html": self.related_html(meta, root),
             })
             og = self.og_for(meta["og_image"], meta.get("og_image_alt", meta["title"])) if meta.get("og_image") else None
+            modified = checked_date(meta, "updated") or meta["date"]
             head = '<meta property="article:published_time" content="%s">' % esc(meta["date"])
+            if self.cfg.get("structured_data"):
+                head += "\n" + self.article_jsonld(meta, og, modified)
             self.write_page("%s/" % meta["slug"], meta.get("seo_title", "%s — %s" % (meta["title"], name)),
                             meta["summary"], content, og_type="article", main_class="page",
-                            og_image=og, head_extra=head)
+                            og_image=og, head_extra=head, lastmod=modified,
+                            social_title=meta.get("social_title", "%s — %s" % (meta["title"], name)))
 
     # -- projects index: brand.json "projects" {path, title, description, intro, items: [...]}
 
@@ -740,7 +876,9 @@ class Site:
             (self.out / "sitemap.xml").write_text(
                 '<?xml version="1.0" encoding="UTF-8"?>\n'
                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % "\n".join(
-                    "  <url><loc>%s</loc></url>" % esc(u) for u in self.urls), encoding="utf-8")
+                    "  <url><loc>%s</loc>%s</url>" % (esc(u), "<lastmod>%s</lastmod>" % esc(self.lastmod[u])
+                                                      if self.lastmod.get(u) else "")
+                    for u in self.urls), encoding="utf-8")
         else:
             robots = "User-agent: *\nDisallow: /\n"
         (self.out / "robots.txt").write_text(robots, encoding="utf-8")

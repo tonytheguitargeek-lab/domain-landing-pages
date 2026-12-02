@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 598" width="600" height="598" role="img" aria-labelledby="07a-missed-targets-t 07a-missed-targets-d">
+<title id="07a-missed-targets-t">Partial-loss events by target and monitor</title>
+<desc id="07a-missed-targets-d">Targets failing at entry into partial probe loss, December 1 13:00 to December 2 10:50 EST. Google: BLACK 62, BROWN 59. Gateway: BLACK 15, BROWN 1. Cloudflare: BLACK 14, BROWN 1. One BROWN event hit both gateway and Cloudflare.</desc>
+<style>.s{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#ebe8e1}.h{font-size:25px;font-weight:700}.p{font-size:22px;fill:#a3a19a}.v{font-size:24px;font-weight:700}.m{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;fill:#ffb000}</style>
+<rect x="1" y="1" width="598" height="596" rx="8" fill="#0a0c0b" stroke="#2a2d2e" stroke-width="2"/>
+<text x="36" y="52" class="m" text-anchor="start">PARTIAL LOSS BY TARGET</text>
+<text x="36" y="90" class="s p" text-anchor="start">Target failing when partial loss began</text>
+<rect x="36" y="118" width="18" height="18" rx="3" fill="#ebe8e1"/><text x="64" y="134" class="s p" text-anchor="start">BLACK (mesh)</text><rect x="270" y="118" width="18" height="18" rx="3" fill="#d2a06d"/><text x="298" y="134" class="s p" text-anchor="start">BROWN (direct)</text>
+<text x="36" y="178" class="s h" text-anchor="start">Google</text>
+<path d="M36 192H472.0q4 0 4 4V212q0 4 -4 4H36z" fill="#ebe8e1"/>
+<text x="490.0" y="213" class="s v" text-anchor="start">62</text>
+<path d="M36 220H450.7q4 0 4 4V240q0 4 -4 4H36z" fill="#d2a06d"/>
+<text x="468.7096774193549" y="241" class="s v" text-anchor="start">59</text>
+<text x="36" y="300" class="s h" text-anchor="start">Gateway</text>
+<path d="M36 314H138.5q4 0 4 4V334q0 4 -4 4H36z" fill="#ebe8e1"/>
+<text x="156.4516129032258" y="335" class="s v" text-anchor="start">15</text>
+<path d="M36 342H39.1q4 0 4 4V362q0 4 -4 4H36z" fill="#d2a06d"/>
+<text x="57.096774193548384" y="363" class="s v" text-anchor="start">1</text>
+<text x="36" y="422" class="s h" text-anchor="start">Cloudflare</text>
+<path d="M36 436H131.4q4 0 4 4V456q0 4 -4 4H36z" fill="#ebe8e1"/>
+<text x="149.35483870967744" y="457" class="s v" text-anchor="start">14</text>
+<path d="M36 464H39.1q4 0 4 4V484q0 4 -4 4H36z" fill="#d2a06d"/>
+<text x="57.096774193548384" y="485" class="s v" text-anchor="start">1</text>
+<text x="36" y="538" class="s p" text-anchor="start">Dec 1, 13:00 to Dec 2, 10:50 EST.</text>
+<text x="36" y="568" class="s p" text-anchor="start">Not outages; not total packet loss.</text>
+</svg>

@@ -75,6 +75,15 @@
     "intro": "Things built on the bench, newest first. Some are finished. Most are still evolving.",
     "items": [
       {
+        "title": "Chasing Intermittent Internet",
+        "kicker": "Good Test Equipment · Dec 2026",
+        "href": "chasing-intermittent-internet/",
+        "summary": "Two cheap ESP32 touchscreens, named BLACK and BROWN, watch one home internet connection from two places.",
+        "image": "assets/projects/network-monitor/card-black.jpg",
+        "image_alt": "BLACK, a small touchscreen network monitor in a black printed case.",
+        "status": "Read the story"
+      },
+      {
         "title": "Radio Gremlin",
         "kicker": "Mesh networking · Nov 2026",
         "href": "radio-gremlin-mesh-observatory/",
@@ -94,7 +103,8 @@
       }
     ]
   },
-  "featured_article": "radio-gremlin-mesh-observatory",
+  "structured_data": true,
+  "featured_article": "chasing-intermittent-internet",
 
   "copyright_holder": "Bad Audio Guy",
 

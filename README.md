@@ -217,3 +217,9 @@ the build. `favicon.ico` in `assets/` is also copied to the site root.
 - `indexable: false` adds `noindex` and a disallow-all `robots.txt` (useful for staging).
 - CTA with an empty `href`: renders as a non-clickable "pending" card that shows `status`.
 - An SVG `hero_art` is inlined so theme colors can style it (`.scope-*` classes in styles.css).
+
+## Search and image options
+
+- Article front matter (all optional): `seo_title` (search title), `social_title` (link-preview title), `updated` (YYYY-MM-DD, sitemap and structured data), `hero_small` (smaller hero for phones), `feature_image` (home-page thumbnail).
+- Field note front matter: `updated` (YYYY-MM-DD, sitemap). Change it only for substantive updates.
+- brand.json `structured_data`: true adds Article JSON-LD to article pages. Off by default.

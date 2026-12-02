@@ -1,6 +1,7 @@
 ---
 title: Triax Connectors
 category: cables-connectors
+updated: 2026-09-28
 summary: A recommended video walkthrough on replacing triax connectors on broadcast television camera cable, from the n392ep YouTube channel.
 video_title: Triax Connectors
 video_url: https://www.youtube.com/watch?v=pTi-GBMxEaw

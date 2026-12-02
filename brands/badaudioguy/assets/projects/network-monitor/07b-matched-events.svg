@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 782" width="600" height="782" role="img" aria-labelledby="07b-matched-events-t 07b-matched-events-d">
+<title id="07b-matched-events-t">Six event pairs recorded within five seconds</title>
+<desc id="07b-matched-events-d">BROWN start relative to BLACK start, in order of occurrence. Pair 1 plus 3 seconds, pair 2 minus 5, pair 3 plus 4 with different targets, pairs 4 to 6 the same second. All but pair 3 involve Google on both. Clock alignment was not measured.</desc>
+<style>.s{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#ebe8e1}.h{font-size:25px;font-weight:700}.p{font-size:22px;fill:#a3a19a}.v{font-size:24px;font-weight:700}.m{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;fill:#ffb000}</style>
+<rect x="1" y="1" width="598" height="780" rx="8" fill="#0a0c0b" stroke="#2a2d2e" stroke-width="2"/>
+<text x="36" y="52" class="m" text-anchor="start">SIX EVENT PAIRS, SECONDS APART</text>
+<text x="36" y="90" class="s p" text-anchor="start">BROWN's start, compared with BLACK's</text>
+<text x="400" y="128" class="s p" text-anchor="middle">BLACK starts</text>
+<path d="M260 142V598" stroke="#2a2d2e" stroke-width="1"/>
+<path d="M400 142V598" stroke="#ebe8e1" stroke-width="3"/>
+<path d="M540 142V598" stroke="#2a2d2e" stroke-width="1"/>
+<text x="36" y="196" class="s v" text-anchor="start">Pair 1</text>
+<path d="M400 188H484" stroke="#d2a06d" stroke-width="2"/>
+<circle cx="484" cy="188" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="36" y="272" class="s v" text-anchor="start">Pair 2</text>
+<path d="M400 264H260" stroke="#d2a06d" stroke-width="2"/>
+<circle cx="260" cy="264" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="36" y="348" class="s v" text-anchor="start">Pair 3</text>
+<path d="M400 340H512" stroke="#d2a06d" stroke-width="2"/>
+<circle cx="512" cy="340" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="104" y="348" class="s v" text-anchor="start">*</text>
+<text x="36" y="424" class="s v" text-anchor="start">Pair 4</text>
+<circle cx="400" cy="416" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="36" y="500" class="s v" text-anchor="start">Pair 5</text>
+<circle cx="400" cy="492" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="36" y="576" class="s v" text-anchor="start">Pair 6</text>
+<circle cx="400" cy="568" r="11" fill="#d2a06d" stroke="#0a0c0b" stroke-width="2"/>
+<text x="260" y="632" class="s p" text-anchor="middle">-5 s</text>
+<text x="400" y="632" class="s p" text-anchor="middle">0</text>
+<text x="540" y="632" class="s p" text-anchor="middle">+5 s</text>
+<circle cx="47" cy="676" r="9" fill="#d2a06d"/>
+<text x="66" y="683" class="s p" text-anchor="start">BROWN's start</text>
+<text x="36" y="722" class="s p" text-anchor="start">* Different targets. All others: Google.</text>
+<text x="36" y="752" class="s p" text-anchor="start">Clocks not checked against each other.</text>
+</svg>
