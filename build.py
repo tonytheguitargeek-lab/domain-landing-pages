@@ -417,7 +417,7 @@ class Site:
                 % (esc(self.cfg["name"]), "\n".join(items)))
 
     def write_page(self, rel_path, title, description, content, og_type="website", main_class="home",
-                   og_image=None, head_extra="", social_title=None, lastmod=None, error_page=False, crumbs=(), schema=()):
+                   og_image=None, head_extra="", social_title=None, social_description=None, lastmod=None, error_page=False, crumbs=(), schema=()):
         """rel_path is "" for the home page or e.g. "field-notes/triax-connectors/".
         og_image overrides the brand's link-preview image for this page; social_title is the
         og:title when it should differ from the search title; lastmod goes in the sitemap.
@@ -444,6 +444,7 @@ class Site:
             "og_type": og_type,
             "title": esc(title),
             "social_title": esc(social_title or title),
+            "social_description": esc(social_description or description),
             "description": esc(description),
             "robots_meta": "" if self.indexable and not error_page else '<meta name="robots" content="noindex, nofollow">',
             "canonical_url": esc(url),
@@ -912,6 +913,7 @@ class Site:
                             meta["summary"], content, og_type="article", main_class="page",
                             og_image=og, head_extra=head, lastmod=modified,
                             social_title=meta.get("social_title", "%s — %s" % (meta["title"], name)),
+                            social_description=meta.get("social_description"),
                             crumbs=([(projects["title"], projects["path"] + "/")] if projects else [])
                             + [(meta.get("short_title", meta["title"]), meta["slug"] + "/")])
 

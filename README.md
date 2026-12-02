@@ -233,3 +233,4 @@ the build. `favicon.ico` in `assets/` is also copied to the site root.
 - Field notes accept `related` lines, like articles. `notes` and `projects` in brand.json accept `seo_title`.
 - `/feed.xml` (RSS) lists the articles; `pubDate` appears only when `published_at` is set.
 - Every build checks links, anchors, image alt text, titles, descriptions, canonicals, headings and structured data. Broken pages fail the build; long titles or descriptions only warn.
+- Article front matter `social_description`: link-preview description, when it should differ from `summary`.
