@@ -159,7 +159,7 @@ def og_image():
 
     # bottom rule
     d.line([(s(pad), s(H - 64)), (s(W - pad), s(H - 64))], fill=rgb(T["line"]), width=SS)
-    d.text((s(pad), s(H - 38)), "FIELD NOTES · PROJECTS · TEST TOOLS", font=font(MONO_FONT, 17),
+    d.text((s(pad), s(H - 38)), "FEATURES · FIELD NOTES · TEST EQUIPMENT", font=font(MONO_FONT, 17),
            fill=rgb(T["muted"]), anchor="lm")
 
     finish(img, (W, H)).convert("RGB").save(ASSETS / "og-image.png", optimize=True)

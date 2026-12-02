@@ -223,3 +223,13 @@ the build. `favicon.ico` in `assets/` is also copied to the site root.
 - Article front matter (all optional): `seo_title` (search title), `social_title` (link-preview title), `updated` (YYYY-MM-DD, sitemap and structured data), `hero_small` (smaller hero for phones), `feature_image` (home-page thumbnail).
 - Field note front matter: `updated` (YYYY-MM-DD, sitemap). Change it only for substantive updates.
 - brand.json `structured_data`: true adds Article JSON-LD to article pages. Off by default.
+- Article front matter `published_at` / `updated_at`: real timestamps with a UTC offset, on the `date` / `updated` day. Leave them out when the time isn't known; the plain date is used.
+- Field note front matter: `short_title` (breadcrumb), `seo_title` (search title).
+- brand.json `more_features`: article slugs shown as smaller cards under `featured_article` on the home page.
+- Field Notes categories with no notes stay hidden. `404.html` is built from `shared/404.html` (noindex, not in the sitemap).
+- Series: brand.json `series` lists the allowed names; an article's `series` must be one of them. It sets the label above the title, the structured-data section and the feed category, and links articles in the same series. No series pages are built.
+- brand.json `more_features` can also be a number: the newest other articles.
+- Small images: `<name>-small.webp` beside a gallery or figure image is served to small screens. Make one with `python3 tools/export_web_image.py SRC NAME-small.webp --max 800`.
+- Field notes accept `related` lines, like articles. `notes` and `projects` in brand.json accept `seo_title`.
+- `/feed.xml` (RSS) lists the articles; `pubDate` appears only when `published_at` is set.
+- Every build checks links, anchors, image alt text, titles, descriptions, canonicals, headings and structured data. Broken pages fail the build; long titles or descriptions only warn.

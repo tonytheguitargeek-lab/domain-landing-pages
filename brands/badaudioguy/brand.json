@@ -6,13 +6,13 @@
   "indexable": true,
 
   "name": "Bad Audio Guy",
-  "title": "Bad Audio Guy — Broadcast audio, field tools & troubleshooting",
-  "description": "Broadcast audio, field tools, and other things that probably need troubleshooting. A home for broadcast-audio projects, field fixes, and future test-tool builds.",
+  "title": "Bad Audio Guy — Broadcast Engineering, Test Gear & Electronics",
+  "description": "A broadcast engineer's projects and field notes: test equipment, radio and networking experiments, electronics and practical troubleshooting.",
 
   "eyebrow": "CH 1 · Signal present · Mostly",
-  "tagline": "Broadcast audio, field tools, and other things that probably need troubleshooting.",
+  "tagline": "Broadcast engineering, electronics, test equipment and whatever rabbit hole comes next.",
   "intro": [
-    "This is home base for broadcast-audio projects, field tools, troubleshooting ideas, and whatever ends up on the bench next — the stuff that comes out of long days in trucks, booths, and equipment rooms.",
+    "This is home base for broadcast engineering projects, test equipment, radio and network experiments, and whatever ends up on the bench next — the stuff that comes out of long days in trucks, booths, equipment rooms, and the workshop.",
     "Some of it is finished. Some of it is a working theory. All of it started with something that didn't sound right."
   ],
 
@@ -25,10 +25,10 @@
   "cta_heading": "Where to next",
   "ctas": [
     {
-      "label": "Projects",
-      "blurb": "Builds, fixes, and field notes from the truck.",
+      "label": "Features",
+      "blurb": "Builds, experiments and test equipment from the bench.",
       "href": "projects/",
-      "status": "See the build"
+      "status": "Read the features"
     },
     {
       "label": "Contact",
@@ -37,10 +37,10 @@
       "status": "Get in touch"
     },
     {
-      "label": "Coming Soon",
-      "blurb": "Broadcast test tools currently living on the bench.",
+      "label": "On the Bench",
+      "blurb": "The pocket headset tester, still a prototype.",
       "href": "field-notes/beyer-headsets/#part-2",
-      "status": "On the bench"
+      "status": "See what's left"
     }
   ],
 
@@ -48,7 +48,8 @@
     "dir": "notes",
     "path": "field-notes",
     "title": "Field Notes",
-    "description": "Recommended broadcast-audio resources and practical notes from the field: cables and connectors, headsets and intercom, and test tools.",
+    "seo_title": "Broadcast Field Notes: Cables & Headsets — Bad Audio Guy",
+    "description": "Recommended broadcast-audio resources and practical notes from the field: cables and connectors, headsets and intercom.",
     "intro": "Recommended resources and practical notes from the field. Filed slowly, kept useful.",
     "home_link": {
       "label": "Field Notes",
@@ -70,8 +71,9 @@
   "articles": { "dir": "articles" },
   "projects": {
     "path": "projects",
-    "title": "Projects",
-    "description": "Bad Audio Guy projects: Radio Gremlin, a homemade mesh operations center, and a pocket tester for 5-pin broadcast camera headsets.",
+    "title": "Features",
+    "seo_title": "Features: Test Equipment, Radio & Builds — Bad Audio Guy",
+    "description": "Bad Audio Guy features: two ESP32 network monitors, the Radio Gremlin mesh operations center, and a pocket tester for 5-pin broadcast camera headsets.",
     "intro": "Things built on the bench, newest first. Some are finished. Most are still evolving.",
     "items": [
       {
@@ -79,16 +81,16 @@
         "kicker": "Good Test Equipment · Dec 2026",
         "href": "chasing-intermittent-internet/",
         "summary": "Two cheap ESP32 touchscreens, named BLACK and BROWN, watch one home internet connection from two places.",
-        "image": "assets/projects/network-monitor/card-black.jpg",
+        "image": "assets/projects/network-monitor/card-black-320.webp",
         "image_alt": "BLACK, a small touchscreen network monitor in a black printed case.",
         "status": "Read the story"
       },
       {
         "title": "Radio Gremlin",
-        "kicker": "Mesh networking · Nov 2026",
+        "kicker": "Signals From the Bench · Nov 2026",
         "href": "radio-gremlin-mesh-observatory/",
         "summary": "How a Meshtastic radio, an old iMac and some AI-assisted coding turned into a self-recovering mesh bot, a touchscreen monitor and a mesh observatory.",
-        "image": "assets/projects/radio-gremlin/radio-gremlin-badge.webp",
+        "image": "assets/projects/radio-gremlin/radio-gremlin-feature.webp",
         "image_alt": "Radio Gremlin badge: a grinning gremlin in a headset and sunglasses above the words Radio Gremlin, Mesh Operations Center.",
         "status": "Read the story"
       },
@@ -97,14 +99,16 @@
         "kicker": "Test tools · Prototype",
         "href": "field-notes/beyer-headsets/#building-the-pocket-tester",
         "summary": "A one-button pocket tester for 5-pin broadcast camera headsets, from the Rev A3 board design to a printed case in hand.",
-        "image": "assets/projects/headset-tester/05-closed-prototype.jpg",
+        "image": "assets/projects/headset-tester/card-prototype-320.webp",
         "image_alt": "Closed black 3D-printed prototype case with a round stainless test button and three small LED holes.",
         "status": "See the build"
       }
     ]
   },
+  "series": ["Good Test Equipment", "Down the Rabbit Hole", "The Bad Audio Lab", "Signals From the Bench"],
   "structured_data": true,
   "featured_article": "chasing-intermittent-internet",
+  "more_features": 2,
 
   "copyright_holder": "Bad Audio Guy",
 

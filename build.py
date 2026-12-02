@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import sys
+from email.utils import format_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -297,6 +298,19 @@ def checked_date(meta, key):
     return value or None
 
 
+def kicker_text(meta):
+    """The label above a feature title: its series, or a one-off kicker."""
+    return meta.get("series") or meta.get("kicker") or "Feature"
+
+
+def checked_time(meta, key, date):
+    """An optional, real ISO timestamp with a UTC offset, on the given date; or None."""
+    value = meta.get(key)
+    if value and not re.fullmatch(re.escape(date) + r"T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}", value):
+        raise BuildError("%s: %s must be %sThh:mm:ss with a UTC offset" % (meta.get("title", "?"), key, date))
+    return value or None
+
+
 def parse_note(path):
     """Split a note into (front-matter dict, markdown body). Front matter is `key: value`
     lines between --- markers; indented `- item` lines make the previous key a list."""
@@ -403,12 +417,14 @@ class Site:
                 % (esc(self.cfg["name"]), "\n".join(items)))
 
     def write_page(self, rel_path, title, description, content, og_type="website", main_class="home",
-                   og_image=None, head_extra="", social_title=None, lastmod=None):
+                   og_image=None, head_extra="", social_title=None, lastmod=None, error_page=False, crumbs=(), schema=()):
         """rel_path is "" for the home page or e.g. "field-notes/triax-connectors/".
         og_image overrides the brand's link-preview image for this page; social_title is the
-        og:title when it should differ from the search title; lastmod goes in the sitemap."""
+        og:title when it should differ from the search title; lastmod goes in the sitemap.
+        error_page writes rel_path itself (404.html): absolute links, noindex, not in the sitemap.
+        crumbs is [(name, rel_path)] after the home page; schema is extra schema.org objects."""
         depth = rel_path.count("/")
-        root = "../" * depth
+        root = "../" * depth if not error_page else (os.environ.get("ASSET_BASE_URL", "").strip() or self.base_url).rstrip("/") + "/"
         url = self.base_url + rel_path
         og_meta, card = "", "summary"
         og = og_image or self.og_image
@@ -429,12 +445,13 @@ class Site:
             "title": esc(title),
             "social_title": esc(social_title or title),
             "description": esc(description),
-            "robots_meta": "" if self.indexable else '<meta name="robots" content="noindex, nofollow">',
+            "robots_meta": "" if self.indexable and not error_page else '<meta name="robots" content="noindex, nofollow">',
             "canonical_url": esc(url),
+            "canonical_link": "" if error_page else '<link rel="canonical" href="%s">' % esc(url),
             "theme_color": esc(self.theme["bg"]),
             "name": esc(self.cfg["name"]),
             "og_image_meta": og_meta,
-            "head_extra": head_extra,
+            "head_extra": "\n".join(x for x in (head_extra, self.schema_html(crumbs, schema)) if x),
             "twitter_card": card,
             "icon_links": self.icon_links(root),
             "theme_css": self.css_vars,
@@ -442,6 +459,8 @@ class Site:
             "eyebrow": esc(self.cfg.get("eyebrow", "")),
             "domain": esc(self.domain),
             "home_href": root or "./",
+            "site_nav": self.site_nav_html(root, rel_path),
+            "feed_link": self.feed_link(),
             "main_class": main_class,
             "content": content,
             "year": str(datetime.date.today().year),
@@ -449,11 +468,58 @@ class Site:
             "social_html": self.social_html(),
             "analytics_html": self.analytics_html(),
         }
-        target = self.out / rel_path / "index.html"
+        target = self.out / rel_path if error_page else self.out / rel_path / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(self.t["layout"], ctx), encoding="utf-8")
-        self.urls.append(url)
-        self.lastmod[url] = lastmod
+        if not error_page:
+            self.urls.append(url)
+            self.lastmod[url] = lastmod
+
+    def site_nav_html(self, root, rel_path):
+        """Header links to the features and field notes indexes."""
+        links = [self.cfg[k] for k in ("projects", "notes") if self.cfg.get(k)]
+        if not links:
+            return ""
+        items = "".join('<li><a href="%s%s/"%s>%s</a></li>' % (
+            root, esc(c["path"]), ' aria-current="page"' if rel_path == c["path"] + "/" else "", esc(c["title"])) for c in links)
+        return '    <nav class="site-nav" aria-label="Site"><ul>%s</ul></nav>\n' % items
+
+    def feed_link(self):
+        if not self.cfg.get("articles"):
+            return ""
+        return '<link rel="alternate" type="application/rss+xml" title="%s" href="%sfeed.xml">' % (
+            esc(self.cfg["name"]), esc(self.base_url))
+
+    # -- structured data (schema.org JSON-LD; brand.json "structured_data": true). Data only, never executed.
+
+    def jsonld(self, data):
+        # "<" is escaped so no value can close the script element.
+        return '<script type="application/ld+json">%s</script>' % json.dumps(
+            dict({"@context": "https://schema.org"}, **data), ensure_ascii=False).replace("<", "\\u003c")
+
+    def organization(self):
+        return {"@type": "Organization", "@id": self.base_url + "#organization", "name": self.cfg["name"], "url": self.base_url}
+
+    def schema_html(self, crumbs, schema):
+        if not self.cfg.get("structured_data"):
+            return ""
+        blocks = list(schema)
+        if crumbs:
+            trail = [(self.cfg["name"], "")] + list(crumbs)
+            blocks.append({"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": n, "item": self.base_url + p} for i, (n, p) in enumerate(trail, 1)]})
+        return "\n".join(self.jsonld(b) for b in blocks)
+
+    # -- responsive images
+
+    def small_srcset(self, rel, root, sizes):
+        """srcset when a smaller copy named <name>-small.webp sits beside the image."""
+        path = self.dir / rel
+        small = path.with_name(path.stem + "-small.webp")
+        if path.suffix.lower() == ".svg" or not small.is_file():
+            return ""
+        return ' srcset="%s%s %dw, %s%s %dw" sizes="%s"' % (
+            root, esc(small.relative_to(self.dir).as_posix()), image_size(small)[0], root, esc(rel), image_size(path)[0], sizes)
 
     # -- home
 
@@ -502,24 +568,31 @@ class Site:
         return "\n".join(items)
 
     def featured_html(self, articles):
-        slug = self.cfg.get("featured_article")
-        if not slug:
-            return ""
+        """The lead feature (featured_article), then any more_features as smaller cards."""
+        lead = self.cfg.get("featured_article")
+        more = self.cfg.get("more_features", [])
+        if isinstance(more, int):  # a number means the newest other articles
+            newest = sorted((m for m, _ in articles if m["slug"] != lead), key=lambda m: m["date"], reverse=True)
+            more = [m["slug"] for m in newest[:more]]
+        slugs = ([lead] if lead else []) + more
+        return "\n".join(self.feature_card(s, articles, s == lead) for s in slugs)
+
+    def feature_card(self, slug, articles, lead):
         meta = next((m for m, _ in articles if m["slug"] == slug), None)
         if meta is None:
-            raise BuildError("featured_article %r has no matching article" % slug)
+            raise BuildError("featured article %r has no matching article" % slug)
         art = meta.get("feature_image") or meta["hero_image"]
         w, h = image_size(self.dir / art)
-        kicker = "%s &middot; %s" % (esc(meta.get("kicker", "New project")), esc(human_date(meta["date"], short=True)))
+        kicker = "%s &middot; %s" % (esc(kicker_text(meta)), esc(human_date(meta["date"], short=True)))
         return (
-            '    <a class="feature" href="%s/">\n'
+            '    <a class="feature%s" href="%s/">\n'
             '      <img class="feature-art" src="%s" alt="" width="%d" height="%d" decoding="async">\n'
             '      <span class="feature-copy">'
             '<span class="feature-kicker"><span class="feature-dot" aria-hidden="true"></span>%s</span>'
             '<span class="feature-title">%s</span>'
             '<span class="feature-text">%s</span>'
             '<span class="cta-status" aria-hidden="true">Read the story &rarr;</span></span>\n'
-            '    </a>' % (esc(slug), esc(art), w, h, kicker, esc(meta.get("short_title", meta["title"])),
+            '    </a>' % ("" if lead else " is-secondary", esc(slug), esc(art), w, h, kicker, esc(meta.get("short_title", meta["title"])),
                          esc(meta.get("feature_text") or meta.get("dek") or meta["summary"])))
 
     def build_home(self, notes_cfg, notes, articles=()):
@@ -546,7 +619,14 @@ class Site:
             "notes_link_html": notes_link,
             "featured_html": self.featured_html(articles),
         })
-        self.write_page("", cfg["title"], cfg["description"], content)
+        org = self.organization()
+        if cfg.get("social"):
+            org["sameAs"] = [s["url"] for s in cfg["social"]]
+        if cfg.get("apple_touch_icon"):
+            org["logo"] = self.base_url + cfg["apple_touch_icon"]
+        site = {"@type": "WebSite", "name": cfg["name"], "url": self.base_url, "description": cfg["description"],
+                "inLanguage": cfg.get("lang", "en"), "publisher": {"@id": org["@id"]}}
+        self.write_page("", cfg["title"], cfg["description"], content, schema=[site, org])
 
     # -- field notes
 
@@ -609,16 +689,19 @@ class Site:
             w, h = image_size(path)
             kind = item.get("kind") or ("photo" if path.suffix.lower() in (".jpg", ".jpeg") else "render")
             src = "%sassets/%s" % (root, esc(rel))
+            small = self.small_srcset("assets/" + rel, root, "(min-width: 56rem) 690px, calc(100vw - 6rem)" if variant == "wide"
+                                      else "(min-width: 40rem) 7rem, 4rem" if h > w * 1.5  # tall images are shown narrower
+                                      else "(min-width: 40rem) 14rem, 8rem")
             caption = '<span class="build-text">%s</span>' % md_inline(item["caption"]) if item.get("caption") else ""
             steps.append(
                 '%s  <li class="build-step is-%s">\n'
                 '%s    <figure>\n'
-                '%s      <a class="build-media" href="%s"><img src="%s" alt="%s" width="%d" height="%d"'
+                '%s      <a class="build-media" href="%s"><img src="%s"%s alt="%s" width="%d" height="%d"'
                 ' loading="lazy" decoding="async"><span class="visually-hidden"> (open full-size image)</span></a>\n'
                 '%s      <figcaption><span class="build-meta"><span class="build-num">%02d</span> &middot; %s</span>'
                 '<span class="build-title">%s</span>%s</figcaption>\n'
                 '%s    </figure>\n'
-                '%s  </li>' % (indent, esc(kind), indent, indent, src, src, esc(item["alt"]), w, h,
+                '%s  </li>' % (indent, esc(kind), indent, indent, src, src, small, esc(item["alt"]), w, h,
                                indent, i, esc(kind.capitalize()), md_inline(item["title"]), caption, indent, indent))
         cls = "build-log is-wide" if variant == "wide" else "build-log"
         return '%s<ol class="%s">\n%s\n%s</ol>' % (indent, cls, "\n".join(steps), indent)
@@ -635,9 +718,17 @@ class Site:
         w, h = image_size(path)
         src = "%sassets/%s" % (root, esc(rel))
         caption = '\n%s  <figcaption>%s</figcaption>' % (indent, md_inline(item["caption"])) if item.get("caption") else ""
-        return ('%s<figure class="figure">\n%s  <a href="%s"><img src="%s" alt="%s" width="%d" height="%d"'
+        return ('%s<figure class="figure">\n%s  <a href="%s"><img src="%s"%s alt="%s" width="%d" height="%d"'
                 ' loading="lazy" decoding="async"><span class="visually-hidden"> (open full-size image)</span></a>%s\n%s</figure>'
-                % (indent, indent, src, src, esc(item["alt"]), w, h, caption, indent))
+                % (indent, indent, src, src, self.small_srcset("assets/" + rel, root, "(min-width: 48rem) 600px, calc(100vw - 4.6rem)"),
+                   esc(item["alt"]), w, h, caption, indent))
+
+    def page_schema(self, kind, name, description, rel_path, modified=None):
+        data = {"@type": kind, "name": name, "description": description, "url": self.base_url + rel_path,
+                "publisher": self.organization()}
+        if modified:
+            data["dateModified"] = modified
+        return data
 
     def build_notes(self, notes_cfg, cats, notes):
         path = notes_cfg["path"]
@@ -651,34 +742,39 @@ class Site:
                 "notes_title": esc(title),
                 "notes_title_lower": esc(title.lower()),
                 "note_title": esc(meta["title"]),
+                "note_short_title": esc(meta.get("short_title", meta["title"])),
                 "note_summary": esc(meta["summary"]),
                 "category_slug": esc(cat["slug"]),
                 "category_name": esc(cat["name"]),
                 "resource_html": self.resource_html(meta),
+                "related_html": self.related_html(meta, "../../"),
                 "body_html": md_to_html(body, render_gallery=lambda items, ind, v: self.gallery_html(items, ind, "../../", v),
                                         render_figure=lambda item, ind: self.figure_html(item, ind, "../../")),
             })
-            self.write_page("%s/%s/" % (path, meta["slug"]), "%s — %s — %s" % (meta["title"], title, name),
+            self.write_page("%s/%s/" % (path, meta["slug"]),
+                            meta.get("seo_title", "%s — %s — %s" % (meta["title"], title, name)),
                             meta["summary"], content, og_type="article", main_class="page",
-                            lastmod=checked_date(meta, "updated"))
+                            lastmod=checked_date(meta, "updated"),
+                            crumbs=[(title, path + "/"), (meta.get("short_title", meta["title"]), "%s/%s/" % (path, meta["slug"]))],
+                            schema=[self.page_schema("WebPage", meta["title"], meta["summary"], "%s/%s/" % (path, meta["slug"]),
+                                                     checked_date(meta, "updated"))])
 
         jump, sections = [], []
         for slug, cat in cats.items():
             in_cat = [m for m, _ in notes if m["category"] == slug]
+            if not in_cat:
+                continue  # empty categories stay hidden until something is filed
             jump.append('        <li><a href="#%s">%s <span class="count">%d</span></a></li>' % (
                 esc(slug), esc(cat["name"]), len(in_cat)))
-            if in_cat:
-                cards = "\n".join(
-                    '        <li><a class="note-card" href="%s/">'
-                    '<span class="note-card-kicker">%s</span>'
-                    '<span class="note-card-title">%s</span>'
-                    '<span class="note-card-summary">%s</span></a></li>' % (
-                        esc(m["slug"]), esc("Video · " + m["creator"]) if m.get("creator") else "Note",
-                        esc(m["title"]), esc(m["summary"]))
-                    for m in in_cat)
-                listing = '      <ul class="note-list">\n%s\n      </ul>' % cards
-            else:
-                listing = '      <p class="empty">Nothing filed here yet.</p>'
+            cards = "\n".join(
+                '        <li><a class="note-card" href="%s/">'
+                '<span class="note-card-kicker">%s</span>'
+                '<span class="note-card-title">%s</span>'
+                '<span class="note-card-summary">%s</span></a></li>' % (
+                    esc(m["slug"]), esc("Video · " + m["creator"]) if m.get("creator") else "Note",
+                    esc(m["title"]), esc(m["summary"]))
+                for m in in_cat)
+            listing = '      <ul class="note-list">\n%s\n      </ul>' % cards
             sections.append(
                 '    <section class="note-cat" id="%s" aria-labelledby="cat-%s">\n'
                 '      <h2 id="cat-%s">%s</h2>\n'
@@ -692,8 +788,9 @@ class Site:
             "cat_jump_html": "\n".join(jump),
             "categories_html": "\n\n".join(sections),
         })
-        self.write_page(path + "/", "%s — %s" % (title, name), notes_cfg["description"], content,
-                        main_class="page")
+        self.write_page(path + "/", notes_cfg.get("seo_title", "%s — %s" % (title, name)), notes_cfg["description"], content,
+                        main_class="page", crumbs=[(title, path + "/")],
+                        schema=[self.page_schema("CollectionPage", title, notes_cfg["description"], path + "/")])
 
     # -- articles: root-level project stories, /<slug>/
 
@@ -718,10 +815,19 @@ class Site:
             for key in ("hero_image", "hero_small", "feature_image", "og_image"):
                 if meta.get(key) and not (self.dir / meta[key]).is_file():
                     raise BuildError("%s: %s %s not found" % (path.name, key, meta[key]))
+            if meta.get("series") and meta["series"] not in self.cfg.get("series", []):
+                raise BuildError("%s: unknown series %r (known: %s)" % (path.name, meta["series"], ", ".join(self.cfg.get("series", []))))
             for line in body.splitlines():
                 for todo in re.findall(r"TODO:.*", line):
                     self.warn("%s: %s" % (path.name, todo.strip()))
             articles.append((meta, body))
+        # Articles in the same series are related automatically, ahead of the hand-picked links.
+        for meta, _ in articles:
+            same = [m for m, _ in articles if m is not meta and meta.get("series") and m.get("series") == meta["series"]]
+            picked = meta.get("related") or []
+            picked = [picked] if isinstance(picked, str) else picked
+            have = {p.partition("|")[2].strip() for p in picked}
+            meta["related"] = ["%s | %s/" % (m.get("short_title", m["title"]), m["slug"]) for m in same if m["slug"] + "/" not in have] + picked
         return articles
 
     def related_html(self, meta, root):
@@ -747,22 +853,24 @@ class Site:
         small = meta.get("hero_small")
         if not small:
             return ""
-        return ' srcset="%s%s %dw, %s%s %dw" sizes="(min-width: 68rem) 1004px, calc(100vw - 4rem)"' % (
-            root, esc(small), image_size(self.dir / small)[0], root, esc(meta["hero_image"]), full_width)
+        sizes = ("(min-width: 68rem) 1004px, calc(100vw - 4rem)" if meta.get("hero_layout") == "wide"
+                 else "(min-width: 56rem) 19rem, min(20rem, calc(100vw - 4.6rem))")
+        return ' srcset="%s%s %dw, %s%s %dw" sizes="%s"' % (
+            root, esc(small), image_size(self.dir / small)[0], root, esc(meta["hero_image"]), full_width, sizes)
 
-    def article_jsonld(self, meta, og, modified):
+    def article_jsonld(self, meta, og, published, modified):
         """schema.org Article data (brand.json "structured_data": true). Data only, never executed."""
         name, url = self.cfg["name"], self.base_url + meta["slug"] + "/"
-        org = {"@type": "Organization", "name": name, "url": self.base_url}
-        data = {"@context": "https://schema.org", "@type": "Article", "headline": meta["title"],
-                "description": meta["summary"], "mainEntityOfPage": url, "datePublished": meta["date"],
+        data = {"@type": "Article", "headline": meta["title"],
+                "description": meta["summary"], "mainEntityOfPage": url, "datePublished": published,
                 "dateModified": modified, "author": {"@type": "Person", "name": meta.get("author", name), "url": self.base_url},
-                "publisher": org}
+                "publisher": self.organization()}
+        if meta.get("series"):
+            data["articleSection"] = meta["series"]
         image = og or self.og_image
         if image:
             data["image"] = [image[0]]
-        # "<" is escaped so no value can close the script element.
-        return '<script type="application/ld+json">%s</script>' % json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+        return self.jsonld(data)
 
     def build_articles(self, articles):
         name = self.cfg["name"]
@@ -777,7 +885,7 @@ class Site:
                 "projects_crumb": crumb,
                 "short_title": esc(meta.get("short_title", meta["title"])),
                 "head_class": " is-wide" if meta.get("hero_layout") == "wide" else "",
-                "kicker": esc(meta.get("kicker", "Project")),
+                "kicker": esc(kicker_text(meta)),
                 "title": esc(meta["title"]),
                 "dek": esc(meta.get("dek", "")),
                 "date_iso": esc(meta["date"]),
@@ -794,13 +902,18 @@ class Site:
             })
             og = self.og_for(meta["og_image"], meta.get("og_image_alt", meta["title"])) if meta.get("og_image") else None
             modified = checked_date(meta, "updated") or meta["date"]
-            head = '<meta property="article:published_time" content="%s">' % esc(meta["date"])
+            published_at = checked_time(meta, "published_at", meta["date"]) or meta["date"]
+            modified_at = checked_time(meta, "updated_at", modified) or (
+                published_at if modified == meta["date"] else modified)
+            head = '<meta property="article:published_time" content="%s">' % esc(published_at)
             if self.cfg.get("structured_data"):
-                head += "\n" + self.article_jsonld(meta, og, modified)
+                head += "\n" + self.article_jsonld(meta, og, published_at, modified_at)
             self.write_page("%s/" % meta["slug"], meta.get("seo_title", "%s — %s" % (meta["title"], name)),
                             meta["summary"], content, og_type="article", main_class="page",
                             og_image=og, head_extra=head, lastmod=modified,
-                            social_title=meta.get("social_title", "%s — %s" % (meta["title"], name)))
+                            social_title=meta.get("social_title", "%s — %s" % (meta["title"], name)),
+                            crumbs=([(projects["title"], projects["path"] + "/")] if projects else [])
+                            + [(meta.get("short_title", meta["title"]), meta["slug"] + "/")])
 
     # -- projects index: brand.json "projects" {path, title, description, intro, items: [...]}
 
@@ -835,8 +948,108 @@ class Site:
             "projects_intro": esc(cfg.get("intro", "")),
             "projects_html": "\n".join(cards),
         })
-        self.write_page(cfg["path"] + "/", "%s — %s" % (cfg["title"], self.cfg["name"]), cfg["description"],
-                        content, main_class="page")
+        self.write_page(cfg["path"] + "/", cfg.get("seo_title", "%s — %s" % (cfg["title"], self.cfg["name"])), cfg["description"],
+                        content, main_class="page", crumbs=[(cfg["title"], cfg["path"] + "/")],
+                        schema=[self.page_schema("CollectionPage", cfg["title"], cfg["description"], cfg["path"] + "/")])
+
+    # -- 404 page (GitHub Pages serves /404.html for missing addresses at any depth)
+
+    def build_404(self, notes_cfg, articles):
+        root = (os.environ.get("ASSET_BASE_URL", "").strip() or self.base_url).rstrip("/") + "/"
+        links = [("Home", "")]
+        if self.cfg.get("projects"):
+            links.append((self.cfg["projects"]["title"], self.cfg["projects"]["path"] + "/"))
+        if notes_cfg:
+            links.append((notes_cfg["title"], notes_cfg["path"] + "/"))
+        lead = next((m for m, _ in articles if m["slug"] == self.cfg.get("featured_article")), None)
+        if lead:
+            links.append((lead.get("short_title", lead["title"]), lead["slug"] + "/"))
+        content = render(self.t["404"], {"links_html": "\n".join(
+            '        <li><a href="%s%s">%s <span aria-hidden="true">&rarr;</span></a></li>' % (esc(root), esc(h), esc(t))
+            for t, h in links)})
+        self.write_page("404.html", "Page not found — %s" % self.cfg["name"], "That page isn't here.", content,
+                        main_class="page", error_page=True)
+
+    # -- RSS feed of articles (/feed.xml). pubDate appears only when the real time is known.
+
+    def build_feed(self, articles):
+        if not articles:
+            return
+        items = []
+        for meta, _ in sorted(articles, key=lambda a: a[0].get("published_at") or a[0]["date"], reverse=True):
+            url = self.base_url + meta["slug"] + "/"
+            extra = ""
+            if meta.get("published_at"):
+                extra += "\n      <pubDate>%s</pubDate>" % format_datetime(datetime.datetime.fromisoformat(meta["published_at"]))
+            if meta.get("series"):
+                extra += "\n      <category>%s</category>" % esc(meta["series"])
+            items.append("    <item>\n      <title>%s</title>\n      <link>%s</link>\n      <guid isPermaLink=\"true\">%s</guid>\n"
+                         "      <description>%s</description>%s\n    </item>" % (
+                             esc(meta["title"]), esc(url), esc(url), esc(meta["summary"]), extra))
+        (self.out / "feed.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n'
+            '    <title>%s</title>\n    <link>%s</link>\n    <description>%s</description>\n    <language>%s</language>\n'
+            '    <atom:link href="%sfeed.xml" rel="self" type="application/rss+xml"/>\n%s\n  </channel>\n</rss>\n' % (
+                esc(self.cfg["name"]), esc(self.base_url), esc(self.cfg["description"]), esc(self.cfg.get("lang", "en")),
+                esc(self.base_url), "\n".join(items)), encoding="utf-8")
+
+    # -- build checks: broken pages fail the build; long titles and descriptions only warn
+
+    def check_site(self):
+        pages = {p: p.read_text(encoding="utf-8") for p in sorted(self.out.rglob("*.html"))}
+        ids = {p: set(re.findall(r'\bid="([^"]+)"', t)) for p, t in pages.items()}
+        absolute = (os.environ.get("ASSET_BASE_URL", "").strip() or self.base_url).rstrip("/") + "/"
+        problems, seen = [], {}
+        for page, text in pages.items():
+            rel = page.relative_to(self.out).as_posix()
+            body = re.sub(r"<style>.*?</style>", "", text, flags=re.S)
+            targets = re.findall(r'<(?:a|img|link)\b[^>]*?\b(?:href|src)="([^"]*)"', body)
+            for group in re.findall(r'srcset="([^"]+)"', body):
+                targets += [part.split()[0] for part in group.split(",")]
+            for target in map(html.unescape, targets):
+                if target.startswith(absolute) and rel == "404.html":
+                    target, base = target[len(absolute):] or "./", self.out
+                elif re.match(r"[a-z]+:", target):
+                    continue
+                else:
+                    base = page.parent
+                name, _, frag = target.partition("#")
+                dest = Path(os.path.normpath(base / name)) if name else page
+                if dest.is_dir():
+                    dest = dest / "index.html"
+                if not dest.is_file():
+                    problems.append("%s: broken link %s" % (rel, target))
+                elif frag and dest in ids and frag not in ids[dest]:
+                    problems.append("%s: missing anchor %s" % (rel, target))
+            for img in re.findall(r"<img\b[^>]*>", body):
+                if not re.search(r'\balt="', img):
+                    problems.append("%s: image without alt: %s" % (rel, img[:80]))
+            for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', body, re.S):
+                try:
+                    json.loads(block)
+                except ValueError as exc:
+                    problems.append("%s: structured data is not valid JSON (%s)" % (rel, exc))
+            title = re.search(r"<title>(.*?)</title>", body, re.S)
+            desc = re.search(r'<meta name="description" content="(.*?)">', body, re.S)
+            title, desc = (html.unescape(m.group(1)).strip() if m else "" for m in (title, desc))
+            if not title or not desc:
+                problems.append("%s: missing title or description" % rel)
+            if len(re.findall(r"<h1\b", body)) != 1:
+                problems.append("%s: needs exactly one h1" % rel)
+            if rel == "404.html":
+                continue
+            if '<link rel="canonical"' not in body:
+                problems.append("%s: missing canonical" % rel)
+            for kind, value in (("title", title), ("description", desc)):
+                if (kind, value) in seen:
+                    problems.append("%s: same %s as %s" % (rel, kind, seen[kind, value]))
+                seen[kind, value] = rel
+            if len(title) > 65:
+                self.warn("%s: search title is %d characters (aim for 65 or fewer)" % (rel, len(title)))
+            if not 50 <= len(desc) <= 165:
+                self.warn("%s: description is %d characters (aim for 50 to 165)" % (rel, len(desc)))
+        if problems:
+            raise BuildError("site check failed:\n    " + "\n    ".join(problems))
 
     # -- whole site
 
@@ -870,6 +1083,8 @@ class Site:
         self.build_projects()
         if notes_cfg:
             self.build_notes(notes_cfg, cats, notes)
+        self.build_404(notes_cfg, articles)
+        self.build_feed(articles)
 
         if self.indexable:
             robots = "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % self.base_url
@@ -882,6 +1097,7 @@ class Site:
         else:
             robots = "User-agent: *\nDisallow: /\n"
         (self.out / "robots.txt").write_text(robots, encoding="utf-8")
+        self.check_site()
 
 
 def build_brand(brand_dir, templates, shared_css):
@@ -899,7 +1115,7 @@ def build_brand(brand_dir, templates, shared_css):
 
 def main(argv):
     templates = {name: (SHARED / ("%s.html" % name.replace("_", "-"))).read_text(encoding="utf-8")
-                 for name in ("layout", "home", "note", "notes_index", "article", "projects")}
+                 for name in ("layout", "home", "note", "notes_index", "article", "404", "projects")}
     shared_css = (SHARED / "styles.css").read_text(encoding="utf-8")
     if argv:
         dirs = [BRANDS / name for name in argv]

@@ -3,11 +3,12 @@ title: Bad Audio Guy, Good Test Equipment: Chasing Intermittent Internet Problem
 seo_title: Building an ESP32 Network Monitor to Chase Wi-Fi Dropouts
 social_title: Bad Audio Guy, Good Test Equipment: Chasing Intermittent Internet Problems
 short_title: Chasing Intermittent Internet
-kicker: Good Test Equipment
+series: Good Test Equipment
 dek: Two cheap ESP32s, intermittent Wi-Fi dropouts and a broadcast engineer who wanted answers.
 feature_text: Two cheap ESP32 touchscreens watch one home internet connection from two places.
 summary: A broadcast engineer builds two ESP32 network monitors to chase a TV's intermittent Wi-Fi dropouts across a T-Mobile 5G gateway and TP-Link Deco mesh.
 date: 2026-12-02
+published_at: 2026-12-02T12:48:07-05:00
 author: Bad Audio Guy
 hero_layout: wide
 hero_image: assets/projects/network-monitor/00-hero-black-brown.webp
@@ -18,7 +19,7 @@ og_image: assets/projects/network-monitor/og-chasing-intermittent-internet.jpg
 og_image_alt: The BROWN and BLACK network monitors on a workbench, with the title Chasing Intermittent Internet.
 related:
   - Radio Gremlin: a homemade mesh operations center | radio-gremlin-mesh-observatory/
-  - All projects | projects/
+  - All features | projects/
 ---
 
 ## The Problem That Won't Hold Still

@@ -1,8 +1,14 @@
 ---
-title: Beyer Headsets
+title: Beyer Headsets: Troubleshooting and a Pocket Tester Prototype
+short_title: Beyer Headsets
+seo_title: Beyer Headset Troubleshooting & Pocket Tester — Bad Audio Guy
 category: headsets-intercom
-updated: 2026-09-28
-summary: A recommended video on troubleshooting Clear-Com intercom headsets, including DT-108 single-muff headsets, and the workflow that led to a pocket headset tester idea.
+updated: 2026-12-02
+related:
+  - Triax Connectors: repair and field notes | field-notes/triax-connectors/
+  - Chasing Intermittent Internet: two ESP32 network monitors | chasing-intermittent-internet/
+  - All features | projects/
+summary: Field notes on camera headset troubleshooting: a recommended video, a multimeter checklist, known-good readings and a pocket tester prototype.
 video_title: Beyer Headsets
 video_url: https://www.youtube.com/watch?v=ax9RFZRh3fA
 creator: n392ep
@@ -19,7 +25,7 @@ It comes from the same channel as the [Triax Connectors](../triax-connectors/) v
 
 ## Where this led: a pocket headset tester
 
-This video, and the multimeter troubleshooting workflow that goes with it, helped lead to the idea for a dedicated pocket broadcast headset tester. That project is still on the bench. Details will be posted here once there's something real to show.
+This video, and the multimeter troubleshooting workflow that goes with it, helped lead to the idea for a dedicated pocket broadcast headset tester. That project is still a prototype on the bench. The [build so far](#building-the-pocket-tester) is below, from the Rev A3 board design to a printed case, and [Part 2](#part-2) lists what's left to do.
 
 ### What the tester should check
 

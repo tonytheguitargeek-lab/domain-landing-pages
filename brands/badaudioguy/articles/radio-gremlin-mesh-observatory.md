@@ -1,21 +1,25 @@
 ---
 title: Radio Gremlin: How I Accidentally Built a Mesh Operations Center
 short_title: Radio Gremlin
-seo_title: Radio Gremlin: How I Accidentally Built a Mesh Operations Center — Bad Audio Guy
-kicker: New project
+seo_title: Radio Gremlin: A Homemade Meshtastic Operations Center
+series: Signals From the Bench
 dek: An old iMac, a LoRa radio, a little artificial intelligence, and absolutely no adult supervision.
-summary: How a Meshtastic radio, an old iMac and some AI-assisted coding turned into Radio Gremlin: a self-recovering mesh bot, a touchscreen monitor, and a mesh observatory with its own radar map.
+summary: How a Meshtastic radio, an old iMac and AI-assisted coding became Radio Gremlin: a self-recovering mesh bot, touchscreen monitor and mesh observatory.
 feature_text: How I accidentally built a mesh operations center with an old iMac, a LoRa radio and a little AI.
 date: 2026-11-24
+published_at: 2026-11-24T19:50:29-05:00
 updated: 2026-11-25
+updated_at: 2026-11-25T10:22:09-05:00
 author: Bad Audio Guy
 hero_image: assets/projects/radio-gremlin/radio-gremlin-badge.webp
+hero_small: assets/projects/radio-gremlin/radio-gremlin-badge-small.webp
+feature_image: assets/projects/radio-gremlin/radio-gremlin-feature.webp
 hero_alt: Radio Gremlin badge: a grinning gremlin in a radio-tower cap, aviator sunglasses and a headset, with a cigar, a broadcast truck and satellite dish behind, above the words "Radio Gremlin, Mesh Operations Center".
 og_image: assets/projects/radio-gremlin/radio-gremlin-social.jpg
 og_image_alt: Radio Gremlin: How I Accidentally Built a Mesh Operations Center, on Bad Audio Guy.
 related:
   - Chasing Intermittent Internet: two ESP32 network monitors | chasing-intermittent-internet/
-  - All projects | projects/
+  - All features | projects/
   - Pocket headset tester build | field-notes/beyer-headsets/#building-the-pocket-tester
   - Field Notes | field-notes/
 ---
@@ -26,7 +30,7 @@ My latest adventure started with Meshtastic, a little radio, and a curiosity abo
 
 Somewhere along the way, things got slightly out of hand.
 
-## Down the Rabbit Hole
+## Further Down the Mesh {#down-the-rabbit-hole}
 
 I've spent a good portion of my career working with RF systems in television production. Everything from wireless cameras and mobile receive systems to some fairly interesting long-distance microwave projects.
 
