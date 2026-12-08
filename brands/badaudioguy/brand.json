@@ -77,6 +77,15 @@
     "intro": "Things built on the bench, newest first. Some are finished. Most are still evolving.",
     "items": [
       {
+        "title": "How a Pedal Called Turd Polish Started an Electronics Addiction",
+        "kicker": "Down the Rabbit Hole · Dec 2026",
+        "summary": "It all started with a picture on Instagram.",
+        "image": "assets/projects/turd-polisher/card-turd-polish-320.webp",
+        "image_alt": "The Tym Guitars Turd Polish pedal on a sunburst guitar.",
+        "status": "Read the story",
+        "href": "turd-polisher-electronics-addiction/"
+      },
+      {
         "title": "Chasing Intermittent Internet",
         "kicker": "Good Test Equipment · Dec 2026",
         "href": "chasing-intermittent-internet/",
@@ -107,7 +116,7 @@
   },
   "series": ["Good Test Equipment", "Down the Rabbit Hole", "The Bad Audio Lab", "Signals From the Bench"],
   "structured_data": true,
-  "featured_article": "chasing-intermittent-internet",
+  "featured_article": "turd-polisher-electronics-addiction",
   "more_features": 2,
 
   "copyright_holder": "Bad Audio Guy",
