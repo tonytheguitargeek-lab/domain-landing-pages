@@ -77,6 +77,15 @@
     "intro": "Things built on the bench, newest first. Some are finished. Most are still evolving.",
     "items": [
       {
+        "title": "Building the Bad Audio Lab",
+        "kicker": "The Bad Audio Lab · Dec 2026",
+        "summary": "All I wanted to do was build a headset tester. Somehow, I ended up with an electronics lab.",
+        "image": "assets/projects/bad-audio-lab/card-bench-320.webp",
+        "image_alt": "The Bad Audio Lab electronics workbench, with a blue work mat, labeled drawers and test gear.",
+        "status": "Read the story",
+        "href": "building-the-bad-audio-lab/"
+      },
+      {
         "title": "How a Pedal Called Turd Polish Started an Electronics Addiction",
         "kicker": "Down the Rabbit Hole · Dec 2026",
         "summary": "It all started with a picture on Instagram.",
@@ -116,7 +125,7 @@
   },
   "series": ["Good Test Equipment", "Down the Rabbit Hole", "The Bad Audio Lab", "Signals From the Bench"],
   "structured_data": true,
-  "featured_article": "turd-polisher-electronics-addiction",
+  "featured_article": "building-the-bad-audio-lab",
   "more_features": 2,
 
   "copyright_holder": "Bad Audio Guy",
