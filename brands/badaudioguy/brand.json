@@ -77,6 +77,15 @@
     "intro": "Things built on the bench, newest first. Some are finished. Most are still evolving.",
     "items": [
       {
+        "title": "Can a Fiber Laser Make a Circuit Board? Part 1: Establishing the Limits",
+        "kicker": "The Bad Audio Lab · Dec 2026",
+        "summary": "One test coupon, seven line widths and a meter. Where does a fiber laser stop making usable copper?",
+        "image": "assets/projects/fiber-laser/card-fiber-laser-320.jpg",
+        "image_alt": "The laser-etched test coupon: a row of circles above seven straight traces, a comb and a serpentine on copper-clad board.",
+        "status": "Read the story",
+        "href": "can-a-fiber-laser-make-a-circuit-board-part-1/"
+      },
+      {
         "title": "Building the Bad Audio Lab",
         "kicker": "The Bad Audio Lab · Dec 2026",
         "summary": "All I wanted to do was build a headset tester. Somehow, I ended up with an electronics lab.",
