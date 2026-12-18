@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 476" width="600" height="476" role="img" aria-labelledby="f-t f-d">
+<title id="f-t">Final window results by monitor</title>
+<desc id="f-d">72 hours 38 minutes, December 15 13:24 to December 18 14:03 EST. Partial probe-loss events: BLACK 78, BROWN 32. WAN suspect events: BLACK 2, BROWN 2.</desc>
+<style>.s{font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;fill:#ebe8e1}.h{font-size:25px;font-weight:700}.p{font-size:22px;fill:#a3a19a}.v{font-size:24px;font-weight:700}.m{font-family:Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;fill:#ffb000}</style>
+<rect x="1" y="1" width="598" height="474" rx="8" fill="#0a0c0b" stroke="#2a2d2e" stroke-width="2"/>
+<text x="36" y="52" class="m">FINAL WINDOW RESULTS</text><text x="36" y="90" class="s p">Events recorded in 72h 38m, same scale</text>
+<rect x="36" y="118" width="18" height="18" rx="3" fill="#ebe8e1"/><text x="64" y="134" class="s p">BLACK (Deco mesh)</text><rect x="308" y="118" width="18" height="18" rx="3" fill="#d2a06d"/><text x="336" y="134" class="s p">BROWN (gateway)</text>
+<text x="36" y="178" class="s h">Partial probe loss</text>
+<path d="M36 192H472.0q4 0 4 4V212q0 4 -4 4H36z" fill="#ebe8e1"/>
+<text x="494.0" y="213" class="s v">78</text>
+<path d="M36 220H212.5q4 0 4 4V240q0 4 -4 4H36z" fill="#d2a06d"/>
+<text x="234.5" y="241" class="s v">32</text>
+<text x="36" y="300" class="s h">WAN suspect</text>
+<path d="M36 314H43.3q4 0 4 4V334q0 4 -4 4H36z" fill="#ebe8e1"/>
+<text x="65.3" y="335" class="s v">2</text>
+<path d="M36 342H43.3q4 0 4 4V362q0 4 -4 4H36z" fill="#d2a06d"/>
+<text x="65.3" y="363" class="s v">2</text>
+<text x="36" y="416" class="s p">Dec 15, 13:24 to Dec 18, 14:03 EST.</text><text x="36" y="446" class="s p">Not outages; not total packet loss.</text></svg>

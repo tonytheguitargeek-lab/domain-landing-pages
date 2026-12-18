@@ -9,6 +9,8 @@ feature_text: Two cheap ESP32 touchscreens watch one home internet connection fr
 summary: A broadcast engineer builds two ESP32 network monitors to chase a TV's intermittent Wi-Fi dropouts across a T-Mobile 5G gateway and TP-Link Deco mesh.
 date: 2026-12-02
 published_at: 2026-12-02T12:48:07-05:00
+updated: 2026-12-18
+updated_at: 2026-12-18T14:44:00-05:00
 author: Bad Audio Guy
 hero_layout: wide
 hero_image: assets/projects/network-monitor/00-hero-black-brown.webp
@@ -21,6 +23,8 @@ related:
   - Radio Gremlin: a homemade mesh operations center | radio-gremlin-mesh-observatory/
   - All features | projects/
 ---
+
+*Update, December 18, 2026: the monitoring described here has ended. The [final results](#december-18) follow the December 2 findings.*
 
 ## The Problem That Won't Hold Still
 
@@ -411,14 +415,43 @@ Neither monitor recorded a WIFI LOST transition during the initial observation p
 
 The original problem is still open.
 
-The next time the television loses Wi-Fi, I need to make a note of the time and see what both monitors recorded.
+My plan on December 2 was to note the time of the next television dropout and see what both monitors had recorded. That round of monitoring has since [ended](#december-18).
 
-The instruments are recording data. The original problem remains unresolved.
+When this article was first published, the instruments were still recording and the original problem was unresolved.
 
-::: finding Current investigation status
+::: finding Investigation status on December 2
 observed: No confirmed outages were recorded during the initial common observation window. No known television Wi-Fi disconnection was captured. The two monitoring paths produced different partial loss event counts.
 interpretation: The missed pings cannot currently be linked to the original television symptoms. Further controlled testing is needed before assigning a cause. These results are a baseline for the revised Deco configuration, not a before-and-after comparison.
 :::
+
+## December 18 Update: Closing This Round {#december-18}
+
+I let the two monitors run, then compared their logs over a common window of 72 hours and 38 minutes, from December 15 at 1:24 PM to December 18 at 2:03 PM EST.
+
+::: figure
+image: projects/network-monitor/08-final-window.svg
+alt: Bar chart of the final window. Partial probe-loss events: BLACK 78, BROWN 32. WAN suspect events: BLACK 2, BROWN 2.
+caption: BLACK, through the Deco mesh, recorded more partial probe-loss events than BROWN, on the gateway's Wi-Fi.
+:::
+
+::: specs Final monitoring results (BLACK / BROWN)
+Common window | 72 hours 38 minutes, December 15 to 18, 2026
+Monitoring path | Deco mesh / gateway Wi-Fi
+Partial probe loss events | 78 / 32
+WAN SUSPECT events | 2 / 2
+LOCAL PATH LOST events | 0 / 1
+Confirmed outages | 0 / 0
+:::
+
+BLACK restarted once during this window, on the evening of December 16. These are recorded events, not counts of lost packets, and this window shouldn't be compared directly with the shorter one from December 2.
+
+A note on the window's edge: BROWN's count of 32 includes an event on the first line retained in its log, at 1:24:16 PM on December 15. Starting instead at BROWN's first routine sample, at 1:25:53 PM, gives 31 events over about 72 hours and 37 minutes. BLACK's count is 78 either way.
+
+Each monitor logged two suspected WAN events, but they didn't line up with each other. I can't establish that there was a WAN outage affecting both.
+
+The Deco mesh is still my leading suspect. That's a suspicion, not a finding: the two monitors sit in different places on different Wi-Fi networks, and I never ran the side-by-side or position-swap tests. I haven't identified a specific root cause.
+
+That closes this round of monitoring. I've released both CYD boards for PedalSpice development.
 
 ## What I Learned From Building These Things
 
@@ -456,34 +489,16 @@ AI helped me build and analyze the instruments. It didn't eliminate the need to 
 
 ## What's Next on the Bench?
 
-Both monitors are back in service, and I'm leaving them running.
+The two CYDs are moving on to PedalSpice development, so neither one is monitoring my network now.
 
-I don't want to keep changing the firmware in the middle of collecting data. I'd rather establish a useful baseline and then make changes deliberately.
-
-There are several things I'd like to improve in the next version.
-
-First, I'd like to put both monitors in the same location, connected to the same network, and see how closely their results agree.
-
-Then I'd like to swap their positions and network connections in controlled steps.
+If I come back to this problem, the tests I still want are the ones I didn't get to: both monitors in the same location on the same network, then swapping their positions and network connections in controlled steps.
 
 That should help separate differences between the instruments from differences between the network paths and their locations.
 
-I'd also like to improve the timing information, add more useful mesh-specific measurements and make the logging system a little more robust.
+The firmware would also need better timing, mesh-specific measurements, sturdier logging and a cleaner network setup before I'd hand it to anybody else.
 
-And before making the firmware available to anybody else, we need to clean up the network setup and browser interface.
-
-This is currently a pair of experimental instruments running on my own network, not a finished commercial product.
-
-But I can already see how something like this could be useful beyond my living room.
-
-In my line of work, intermittent network problems aren't exactly a rare occurrence.
-
-Having a small, inexpensive instrument that can sit somewhere and quietly collect information while I'm doing something else has some appeal.
-
-For now, though, I still have a television problem to solve.
-
-::: roadmap Proposed
-### Development roadmap: proposed V3.3
+::: roadmap On hold
+### Network Watchdog: ideas for a later round
 
 - Controlled side-by-side instrument comparison.
 - Position and network-path swap testing.
@@ -495,9 +510,7 @@ For now, though, I still have a television problem to solve.
 - Improved documentation and reproducible firmware builds.
 - Public firmware release after review and testing.
 
-These are proposed improvements, not implemented V3.2 features.
-
-No release date has been established.
+These are not implemented in V3.2, and no work or release date is scheduled.
 :::
 
 ::: roadmap Project log
@@ -509,7 +522,8 @@ No release date has been established.
 - **December 1, 2026, V3.2 monitoring:** BLACK and BROWN deployed on their separate network paths. Initial common observation window begins at 1:00 PM EST.
 - **December 2, 2026, initial findings:** Initial common observation window ends at 10:50:22 AM EST. Logs analyzed and independently cross-checked. Technical illustrations prepared. The original television Wi-Fi problem remains under investigation.
 - **December 2, 2026, photography:** A planned maintenance window for photography begins at 11:51 AM EST, interrupting BROWN's undisturbed monitoring. The time marks the start of the window, not a verified power-off or Wi-Fi loss. BROWN later returns to service and rearms; the exact restart time is unavailable.
-- **Current status:** V3.2 remains deployed for continued monitoring. V3.3 improvements are planned. Public firmware release is pending.
+- **December 15 – 18, 2026, final window:** 72 hours 38 minutes of common monitoring. No correlated WAN outage established.
+- **December 18, 2026, round closed:** Both CYDs released for PedalSpice development. The Deco mesh remains the leading suspect; the specific cause is unidentified.
 :::
 
 ## Credits
